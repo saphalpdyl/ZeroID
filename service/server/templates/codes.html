@@ -1,0 +1,10 @@
+{{define "content"}}<section class="panel">
+<div class="kicker">Save these now</div><h1>Recovery codes</h1>
+<p class="muted">If you lose your authenticator, each code below signs you in once. ZeroID stores only their hashes and will not show them again.</p>
+<ol class="codes">{{range .Codes}}<li><code>{{.}}</code></li>{{end}}</ol>
+{{template "notes" .}}
+{{if .Continue}}<form method="post" action="/continue">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}
+<label class="check"><input type="checkbox" required> I have saved my recovery codes somewhere safe</label>
+<button>Continue</button></form>
+{{else}}<a class="link-button" href="/account">Back to your account</a>{{end}}
+</section>{{end}}

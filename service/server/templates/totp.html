@@ -1,0 +1,11 @@
+{{define "content"}}<section class="panel">
+{{template "client" .}}
+<div class="kicker">Step 2 of 2</div><h1>Authenticator code</h1>
+<p class="muted">Enter the current six-digit code from your authenticator app. You have 60 seconds after your password step, and each code works only once.</p>
+<form method="post" action="/totp">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}
+<label for="code">6-digit code</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+<button>Verify code</button>
+</form>
+{{template "notes" .}}
+<div class="links"><a href="/recovery">Lost your device? Use a recovery code</a><a href="/login">Back to sign in</a></div>
+</section>{{end}}

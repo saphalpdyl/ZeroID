@@ -1,0 +1,10 @@
+{{define "content"}}<section class="panel">
+<div class="kicker">Account recovery</div><h1>Forgot password</h1>
+<p class="muted">We'll email a single-use reset link that expires in 15 minutes. You will also need your authenticator (or a recovery code) to finish.</p>
+<form method="post" action="/forgot-password">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}
+<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+<button>Send reset link</button>
+</form>
+{{template "notes" .}}
+<div class="links"><a href="/login">Back to sign in</a></div>
+</section>{{end}}

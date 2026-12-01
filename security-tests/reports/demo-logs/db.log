@@ -1,0 +1,58 @@
+
+ 3 · Database security & encryption — OWASP A04 Cryptographic Failures 
+  Scenario: the database is stolen. What does the attacker get?
+  Defense: Argon2id password hashes; TOTP secrets AES-256-GCM encrypted with a key that is NOT in the DB
+  (secrets/totp.keys, mode 0600); tokens, codes and session IDs stored only as SHA-256; least-privilege DB role.
+  Code: service/secure/password.go, service/secure/aead.go, db/migrations/001_init.sql (CHECK constraints),
+        db/migrations/002_app_role.sql
+
+▶ Passwords: Argon2id PHC strings (64 MiB memory-hard, per-user salt)
+          email           |                         password_hash                         
+--------------------------+---------------------------------------------------------------
+ alice@zeroid.test        | $argon2id$v=19$m=65536,t=3,p=2$Vmx37DgTwwUJvWPzdr5YYQ$fZ1KJO…
+ bob@zeroid.test          | $argon2id$v=19$m=65536,t=3,p=2$45BCGzmeARTBh2stNYImUA$FYg+D3…
+ carol@zeroid.test        | $argon2id$v=19$m=65536,t=3,p=2$RTTeoLJPV4pYvsyvStTjcA$CETeN+…
+ e2e-a7db0b47@zeroid.test | $argon2id$v=19$m=65536,t=3,p=2$BpXrhxD801p5KPoK4bgpvQ$CTwNEZ…
+(4 rows)
+
+
+▶ TOTP secrets: AES-256-GCM ciphertext + nonce (key lives outside the DB, bound to the user ID)
+          email           |            ciphertext             |          nonce           | key_version 
+--------------------------+-----------------------------------+--------------------------+-------------
+ ui-e3b637@zeroid.test    | e4877acf21fa892257f59bdccdce0dc5… | 1ca2a4fbc589f308fdf08471 |           1
+ e2e-56f89cc7@zeroid.test | 2ef6c90ad68ed4bb773c749baa85417d… | 0bbe85394389e083022ce557 |           1
+ ui-64dffd@zeroid.test    | dca3d372375cc926d954ff2c2b41eff5… | 56037f16c2186faf6048c6c4 |           1
+(3 rows)
+
+
+▶ Sessions, one-time tokens, recovery codes: hashes only
+  kind   |       stored_value        
+---------+---------------------------
+ session | 392eb7fd8e6ed54c0c97936c…
+ session | b1f2e7d96d33c8ce8f35d4ab…
+(2 rows)
+
+   purpose    |       stored_value        
+--------------+---------------------------
+ mfa_enroll   | c081a6b81ef7980b1114b57a…
+ email_verify | cb09b8a0f2c4f859f14f381f…
+(2 rows)
+
+                 recovery_code_hash                  
+-----------------------------------------------------
+ $argon2id$v=19$m=19456,t=2,p=1$ziUGpa5ra50FLSE7KEi…
+ $argon2id$v=19$m=19456,t=2,p=1$o/f9VUtT6bMe7zq6bXH…
+(2 rows)
+
+
+▶ The database itself refuses a plaintext password (CHECK constraint)
+$ UPDATE users SET password_hash = 'hunter2' …
+ERROR:  new row for relation "users" violates check constraint "users_password_hash_check"
+
+▶ The app's own DB role cannot erase the audit log (append-only)
+$ SET ROLE zeroid_app; DELETE FROM auth_events;
+ERROR:  permission denied for table auth_events
+
+▶ The TOTP key is a file outside the database, readable only by its owner
+  -rw------- saphal secrets/totp.keys
+  Stolen database = a contact list, not working logins.

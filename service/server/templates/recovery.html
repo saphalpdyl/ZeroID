@@ -1,0 +1,11 @@
+{{define "content"}}<section class="panel">
+{{template "client" .}}
+<div class="kicker">Step 2 of 2</div><h1>Use a recovery code</h1>
+<p class="muted">Each recovery code works once. After signing in, generate new codes from your ZeroID account if you are running low.</p>
+<form method="post" action="/recovery">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}
+<label for="code">Recovery code</label><input id="code" name="code" autocomplete="off" spellcheck="false" maxlength="16" pattern="[A-Za-z0-9 \-]{10,16}" required>
+<button>Sign in with recovery code</button>
+</form>
+{{template "notes" .}}
+<div class="links"><a href="/totp">Use authenticator code instead</a><a href="/login">Back to sign in</a></div>
+</section>{{end}}

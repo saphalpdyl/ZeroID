@@ -44,4 +44,4 @@ if locked_at is None:
     sys.exit(f"FAIL: no lockout after {args.attempts} attempts (expected status in {sorted(LOCKOUT_STATUSES)})")
 if locked_at > 6:
     sys.exit(f"FAIL: lockout only started at attempt {locked_at} (expected after 5 failures)")
-print(f"PASS: account locked at attempt {locked_at} (after {locked_at - 1} failures)")
+print(f"PASS: account locked by failed attempt {locked_at}; even the correct password is refused while locked")

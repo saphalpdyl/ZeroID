@@ -4,6 +4,11 @@
 *.env.local
 *.pem
 *.key
+*.key.enc
+# Private CA, issued certificates and runtime keys (scripts/dev-setup.sh)
+/ca/
+/certs/
+/secrets/
 
 # Dependencies / build output
 node_modules/
@@ -11,6 +16,7 @@ web/.next/
 web/out/
 *.exe
 *.test
+/service/bin/
 
 # OS / editor
 .DS_Store
@@ -18,3 +24,4 @@ Thumbs.db
 .vscode/
 .idea/
 *.tsbuildinfo
+__pycache__/

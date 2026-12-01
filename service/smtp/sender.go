@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"zeroid/aadarsha/validation"
+	"zeroid/validation"
 )
 
 type Sender struct {
@@ -100,6 +100,18 @@ func (s *Sender) SendPasswordReset(email, token, baseURL string) error {
 	link := strings.TrimRight(baseURL, "/") + "/reset-password?token=" + url.QueryEscape(token)
 	return s.send(email, "Reset your ZeroID password", "Use this link to reset your ZeroID password (expires in 15 minutes, single use):\n"+link+"\nIf you did not request this, ignore it.")
 }
+
+// SendAccountExists is sent when someone tries to register an address that
+// already has an account. The registration form answers identically either
+// way, so only the mailbox owner learns the account exists.
+func (s *Sender) SendAccountExists(email, baseURL string) error {
+	if err := safeParams(email, "account-exists-placeholder", baseURL); err != nil {
+		return err
+	}
+	base := strings.TrimRight(baseURL, "/")
+	return s.send(email, "ZeroID registration attempt", "Someone (hopefully you) tried to create a ZeroID account with this email address, but you already have one.\nSign in: "+base+"/login\nForgot your password? "+base+"/forgot-password\nIf this was not you, you can ignore this email; no changes were made.")
+}
+
 func safeParams(email, token, baseURL string) error {
 	if err := validation.Email(email); err != nil {
 		return err

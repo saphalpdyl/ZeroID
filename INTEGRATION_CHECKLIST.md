@@ -1,25 +1,27 @@
-# Aadarsha — Integration handoff
+# Integration status
 
-## What I implemented
-- Four interactive identity forms (register, login, TOTP, verify email)
-- Browser-side validation and Go-side reusable validation functions
-- Nonce-based Content Security Policy and additional browser security headers
-- Go SMTP sender for verification/reset emails (MailHog development mode)
-- Same-origin POST bridge with endpoint allowlist, Origin check, body size limit, cookie forwarding
+ZeroID is one working system with three pieces:
+- **ZeroID** (Go): the identity provider. Its own sign-in pages, plus an internal mTLS API.
+- **Acme Records** (Next.js): an example customer app that signs users in through ZeroID.
+- **The private CA**: the trust layer behind the mTLS.
 
-## Teammates need to provide
-1. Saphal: five Go POST handlers with agreed JSON request/response contracts (see README), replay-protected TOTP, session handling, single-use token verification, lockouts, and CSRF checks.
-2. Samip: persistence for account verification, encrypted 2FA secret, hashed verification tokens, sessions; deployment and portal redirect.
-3. Saphal/Samip: generation and secure storage of registration verification/reset tokens before calling the SMTP helper.
+Who did what:
+- **Aadarsha:** the form design, validation rules, CSP and SMTP sender. The forms were ported from Next.js to ZeroID's Go templates with the same fields, rules and styling.
+- **Samip:** the schema, the store and the portal pages.
+- **Saphal:** the core service, crypto, CA/mTLS, the OAuth flow, rate limits and integration.
 
-## Acceptance/demo sequence
-1. Register an account with a 12+ character password; show bad email and short password errors.
-2. Check MailHog at http://localhost:8025 for a verification email.
-3. Verify a token (15-minute, single-use rule enforced by backend).
-4. Login with password; show a separate TOTP step; attempt a wrong code.
-5. Show CSP header in browser developer tools > Network > Response Headers.
-6. Show CSRF and rate-limit/lockout behavior from integrated backend.
-7. Run `go test ./...`, then integrated Semgrep and OWASP ZAP scans.
+## How the pieces connect
+- **Acme → ZeroID (browser):** a redirect to `/authorize` with `state` + PKCE. The user signs in on ZeroID's pages, and ZeroID redirects back with a 60-second single-use code.
+- **Acme → ZeroID (server):** HTTPS with mutual TLS using Acme's client certificate. Acme calls `POST /oauth/token` for the code exchange and `GET /oauth/session` on every page view (`web/lib/zeroid.ts`).
+- **ZeroID → its backends:** Postgres (Samip's `store` package, least-privilege role), Redis (rate limits) and SMTP (Aadarsha's sender). The TOTP and CSRF keys are loaded from files.
 
-## Important limitation
-The sample is a client and helper library, **not** a complete IdP. It cannot securely authenticate users by itself and should not be presented as a completed, tested full ZeroID implementation.
+## Demo sequence (10 minutes; speaker notes are in the slides)
+0. Before class: start the stack (`docker compose up -d`, `./scripts/run-service.sh`, `cd web && npm run build && npm start`), then run `./scripts/demo.sh reset`. Have a phone authenticator app ready.
+1. **Live app (Aadarsha):** open http://localhost:3000, click **Sign in with ZeroID** (the URL changes to ZeroID, with a "Signing in to portal" banner), then **Create account**. Open MailHog (http://localhost:8025) and click **Confirm my email**. Sign in from Acme again, scan the QR code, save the recovery codes, and **Continue** back to the Acme portal. Sign out, then sign in with password + TOTP; try a wrong code first.
+2. **Demo 1, brute force (Samip):** `./scripts/demo.sh bruteforce`
+3. **Demo 2, zero trust / access control (Saphal):** `./scripts/demo.sh access` (press Enter between steps; optionally reload Acme while the portal is revoked).
+4. **Demo 3, database security (Samip):** `./scripts/demo.sh db`
+5. If there is time: `./scripts/demo.sh xss`. Afterwards: `./scripts/demo.sh reset`.
+
+## Remaining limitations
+See "Known limitations" in README.md.

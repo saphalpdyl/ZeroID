@@ -46,3 +46,25 @@ func Token(token string) error {
 	}
 	return nil
 }
+
+// RecoveryCode accepts a recovery code as shown ("xxxxx-xxxxx") or typed
+// loosely (no dash, spaces, upper case). Only letters, digits, '-' and ' '.
+func RecoveryCode(code string) error {
+	if len(code) < 10 || len(code) > 16 {
+		return errors.New("invalid recovery code")
+	}
+	n := 0
+	for _, c := range code {
+		switch {
+		case c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9':
+			n++
+		case c == '-' || c == ' ':
+		default:
+			return errors.New("invalid recovery code")
+		}
+	}
+	if n != 10 {
+		return errors.New("invalid recovery code")
+	}
+	return nil
+}

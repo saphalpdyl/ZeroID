@@ -14,46 +14,22 @@
 // TOTP is NOT seeded: the secret must be encrypted with the AES key owned by
 // the core service, so users enroll their authenticator through the app.
 //
-// FOR SAPHAL: hashPassword below writes a standard Argon2id PHC string, which
-// any Argon2id verifier can check. If the core service has its own hashing
-// helper, swap it in here so seed and app always use the same code.
+// Passwords are hashed with secure.HashPassword, the same Argon2id helper the
+// identity service uses, so seeded accounts log in exactly like real ones.
 package main
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/base64"
 	"errors"
 	"fmt"
 	"log"
 	"os"
 	"time"
 
-	"golang.org/x/crypto/argon2"
-
-	"zeroid/aadarsha/store"
-	"zeroid/aadarsha/validation"
+	"zeroid/secure"
+	"zeroid/store"
+	"zeroid/validation"
 )
-
-// Argon2id parameters (above the OWASP minimum of m=19 MiB, t=2, p=1).
-const (
-	argonMemoryKiB = 64 * 1024
-	argonTime      = 3
-	argonThreads   = 2
-	argonKeyLen    = 32
-	argonSaltLen   = 16
-)
-
-func hashPassword(password string) (string, error) {
-	salt := make([]byte, argonSaltLen)
-	if _, err := rand.Read(salt); err != nil {
-		return "", err
-	}
-	key := argon2.IDKey([]byte(password), salt, argonTime, argonMemoryKiB, argonThreads, argonKeyLen)
-	b64 := base64.RawStdEncoding
-	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s",
-		argon2.Version, argonMemoryKiB, argonTime, argonThreads, b64.EncodeToString(salt), b64.EncodeToString(key)), nil
-}
 
 var accounts = []struct {
 	email    string
@@ -82,7 +58,7 @@ func main() {
 	defer s.Close()
 
 	for _, a := range accounts {
-		hash, err := hashPassword(password)
+		hash, err := secure.HashPassword(ctx, password)
 		if err != nil {
 			log.Fatal(err)
 		}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{.Title}} · ZeroID</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top"><a href="/" class="brand">◈ ZeroID</a><span class="tag">Secure sign-in by ZeroT</span></header>
+<main>{{template "content" .}}</main>
+<footer>ZeroID identity provider · CSC 327 · no scripts run on this page</footer>
+</body>
+</html>
+{{define "notes"}}{{with .Error}}<p class="note error" role="alert">{{.}}</p>{{end}}{{with .Notice}}<p class="note success" role="status">{{.}}</p>{{end}}{{end}}
+{{define "client"}}{{with .Client}}<p class="client-banner">Signing in to <strong>{{.}}</strong> with ZeroID</p>{{end}}{{end}}
+{{define "csrf"}}<input type="hidden" name="csrf" value="{{.CSRF}}">{{end}}

@@ -24,6 +24,18 @@ const (
 	EventTOTPEnroll           EventType = "totp_enroll"
 	EventPasswordResetRequest EventType = "password_reset_request"
 	EventPasswordReset        EventType = "password_reset"
+
+	// Added in migration 003.
+	EventMFAStepUp                EventType = "mfa_stepup"
+	EventRecoveryCodesRegenerated EventType = "recovery_codes_regenerated"
+	EventCSRFRejected             EventType = "csrf_rejected"
+	EventRateLimited              EventType = "rate_limited"
+	EventServiceAuth              EventType = "service_auth"
+	EventAdminAction              EventType = "admin_action"
+
+	// Added in migration 004.
+	EventOAuthAuthorize EventType = "oauth_authorize"
+	EventOAuthToken     EventType = "oauth_token"
 )
 
 // Event is one audit-log entry. Log EVERY attempt, success or failure.

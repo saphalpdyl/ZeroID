@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 export function middleware(request: NextRequest) {
+  // Deny by default (Saphal): no portal session cookie at all -> /login
+  // with an empty redirect. The portal page still validates real sessions
+  // with the identity service; this only short-circuits obvious cases.
+  if (request.nextUrl.pathname.startsWith('/portal') && !request.cookies.has('__Host-portal_session')) {
+    return new NextResponse(null, { status: 307, headers: { Location: new URL('/login', request.url).toString(), 'Cache-Control': 'no-store' } });
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const policy = [
     "default-src 'self'",
@@ -22,7 +28,7 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', policy);
   response.headers.set('X-Content-Type-Options', 'nosniff');
-  response.headers.set('Referrer-Policy', 'no-referrer');
+  response.headers.set('Referrer-Policy', 'same-origin');
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   return response;

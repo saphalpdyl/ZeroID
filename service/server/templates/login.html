@@ -1,0 +1,12 @@
+{{define "content"}}<section class="panel">
+{{template "client" .}}
+<div class="kicker">Step 1 of 2</div><h1>Sign in</h1>
+<p class="muted">Your password is only the first step. Your authenticator code is required next.</p>
+<form method="post" action="/login">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}
+<label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="username" maxlength="254" value="{{.Email}}">
+<label for="pass">Password</label><input id="pass" name="password" type="password" required autocomplete="current-password" maxlength="128">
+<button>Continue securely</button>
+</form>
+{{template "notes" .}}
+<div class="links"><a href="/register">Create account</a><a href="/forgot-password">Forgot password?</a><a href="/verify-email">Email verification</a>{{if .Client}}<a href="/authorize/cancel">Cancel and return</a>{{end}}</div>
+</section>{{end}}
