@@ -53,3 +53,62 @@ func (s *Store) DeleteExpiredTokens(ctx context.Context) (int64, error) {
 	}
 	return tag.RowsAffected(), nil
 }
+
+// PurposeMFAEnroll is the 10-minute ticket that lets a user who passed the
+// password step enroll an authenticator (added in migration 003).
+const PurposeMFAEnroll TokenPurpose = "mfa_enroll"
+
+// CreateTokenUntil stores a token with an absolute expiry. Used to re-issue a
+// login ticket after a wrong TOTP code WITHOUT extending its lifetime.
+func (s *Store) CreateTokenUntil(ctx context.Context, userID string, purpose TokenPurpose, tokenHash []byte, expiresAt time.Time) error {
+	_, err := s.db.Exec(ctx,
+		`INSERT INTO one_time_tokens (user_id, purpose, token_hash, expires_at) VALUES ($1, $2, $3, $4)`,
+		userID, string(purpose), tokenHash, expiresAt)
+	if err != nil {
+		return notFound("create token", err)
+	}
+	return nil
+}
+
+// ConsumeTokenWithExpiry is ConsumeToken that also returns the token's
+// expiry, so a replacement ticket can keep the original deadline.
+func (s *Store) ConsumeTokenWithExpiry(ctx context.Context, purpose TokenPurpose, tokenHash []byte) (string, time.Time, error) {
+	var userID string
+	var expiresAt time.Time
+	err := s.db.QueryRow(ctx,
+		`UPDATE one_time_tokens SET used_at = now()
+		 WHERE token_hash = $1 AND purpose = $2 AND used_at IS NULL AND expires_at > now()
+		 RETURNING user_id, expires_at`,
+		tokenHash, string(purpose)).Scan(&userID, &expiresAt)
+	if err != nil {
+		return "", time.Time{}, notFound("consume token", err)
+	}
+	return userID, expiresAt, nil
+}
+
+// PeekToken returns the owner of a valid (unused, unexpired) token without
+// burning it. Use only where a later ConsumeToken does the real, atomic check.
+func (s *Store) PeekToken(ctx context.Context, purpose TokenPurpose, tokenHash []byte) (string, error) {
+	var userID string
+	err := s.db.QueryRow(ctx,
+		`SELECT user_id FROM one_time_tokens
+		 WHERE token_hash = $1 AND purpose = $2 AND used_at IS NULL AND expires_at > now()`,
+		tokenHash, string(purpose)).Scan(&userID)
+	if err != nil {
+		return "", notFound("peek token", err)
+	}
+	return userID, nil
+}
+
+// InvalidateTokens burns every outstanding token of one purpose for a user,
+// e.g. old verification links when a new one is sent, or old login tickets
+// when the user logs in again.
+func (s *Store) InvalidateTokens(ctx context.Context, userID string, purpose TokenPurpose) error {
+	_, err := s.db.Exec(ctx,
+		`UPDATE one_time_tokens SET used_at = now()
+		 WHERE user_id = $1 AND purpose = $2 AND used_at IS NULL`, userID, string(purpose))
+	if err != nil {
+		return notFound("invalidate tokens", err)
+	}
+	return nil
+}

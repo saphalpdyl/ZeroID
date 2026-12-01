@@ -1,0 +1,47 @@
+
+ 2 · Broken access control / zero trust — OWASP A01 
+  Without it: anything 'inside the network' can call the identity API, and a sign-in
+  could be redirected to an attacker's site to steal the authorization code.
+  Defense: internal API is mTLS-only; a cert must be signed by OUR CA, registered to a party,
+  from an allowlisted IP, with the right role. Redirect URIs must match exactly.
+  Code: service/server/middleware.go (partyAuth, wrapInternal), service/server/routes.go,
+        service/server/flows.go (handleAuthorize), db/migrations/003_core_service.sql
+
+▶ a) No client certificate → TLS handshake refused
+$ curl --cacert ca/root.crt https://localhost:8443/healthz
+  ✗ refused (curl exit 56) — no certificate, no connection
+
+▶ b) Forged certificate named 'portal' but self-signed (not from our CA) → refused
+$ curl --cert /tmp/rogue.crt --key /tmp/rogue.key https://localhost:8443/healthz
+  ✗ refused (curl exit 56) — certificate not signed by the ZeroID CA
+
+▶ c) The portal's real certificate tries an ADMIN endpoint → 403 (wrong role)
+$ curl --cert certs/portal.crt … https://localhost:8443/admin/events
+{"message":"Not permitted for this service."}
+  HTTP 403
+
+▶ d) The admin certificate is allowed
+$ curl --cert certs/admin.crt … https://localhost:8443/healthz
+{"party":"admin","status":"ok"}
+  HTTP 200
+
+▶ e) A sign-in request that would send the code to an attacker's site → error page, no redirect
+$ curl 'http://127.0.0.1:4400/authorize?client_id=portal&redirect_uri=https://evil.example/steal&…'
+  HTTP 400, redirect to: []
+
+▶ f) Instant revocation: revoke the portal's party → it is cut off on its very next request
+$ service/bin/zeroid-admin party revoke -name portal
+revoked party "portal": its certificate is refused from the next request on
+{"message":"Service not authorised."}
+  HTTP 403
+  (reload http://localhost:3000/portal now: signed out, ZeroID no longer answers the portal)
+$ service/bin/zeroid-admin party restore -name portal
+restored party "portal": its certificate is accepted again
+{"party":"portal","status":"ok"}
+  HTTP 200
+
+▶ Rejected service calls are audited
+  00:44:01  service_auth           FAIL                           127.0.0.1  role_not_permitted:GET /admin/events
+  00:44:01  service_auth           FAIL                           127.0.0.1  unregistered_or_revoked_certificate
+  00:44:22  service_auth           FAIL                           127.0.0.1  role_not_permitted:GET /admin/events
+  00:44:22  service_auth           FAIL                           127.0.0.1  unregistered_or_revoked_certificate

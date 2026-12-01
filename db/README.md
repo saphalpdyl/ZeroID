@@ -30,6 +30,26 @@ docker compose down -v && docker compose up -d
 | `sessions` | server-side sessions | SHA-256 of the session ID; idle/absolute expiry, `revoked_at` |
 | `auth_events` | audit log of every auth event | app role can only INSERT/SELECT (append-only) |
 
+### Added by `003_core_service.sql` (Saphal)
+
+| Change | Why |
+|---|---|
+| `one_time_tokens.purpose` += `mfa_enroll` | 10-minute ticket for first-time authenticator enrollment (scanning a QR code doesn't fit in a 60 s login ticket) |
+| `auth_events.event_type` += `mfa_stepup`, `recovery_codes_regenerated`, `csrf_rejected`, `rate_limited`, `service_auth`, `admin_action` | log 100% of security events |
+| `service_parties` table | maps each mTLS client certificate (SHA-256 fingerprint) to a party (`portal`/`admin`) with an IP allowlist (`allowed_cidrs`) and `revoked_at`. The app role can only **SELECT** it; parties are managed with the owner role via `zeroid-admin` |
+
+### Added by `004_oauth.sql` (Saphal): redirect sign-in
+
+| Change | Why |
+|---|---|
+| `service_parties.redirect_uris` | exact URIs a customer app may receive authorization codes at (no wildcards) |
+| `authorization_requests` | a pending `/authorize` request (client, redirect URI, `state`, PKCE challenge) while the user signs in; the browser holds only a random ID (10 min) |
+| `authorization_codes` | SHA-256 of single-use codes (60 s) bound to client, user, redirect URI and PKCE challenge; `session_id` lets a replayed code revoke the session it produced |
+| `sessions.client_id` | NULL = the user's session on ZeroID itself; otherwise the session belongs to that app and only that app can use it |
+| `auth_events.event_type` += `oauth_authorize`, `oauth_token` | log the sign-in hand-off |
+
+New volumes get 003 and 004 automatically. `scripts/dev-setup.sh` applies them to an existing volume.
+
 ## Contract for the Go service (Saphal)
 
 What the backend is expected to do with each column — the schema enforces

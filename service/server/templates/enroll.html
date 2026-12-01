@@ -1,0 +1,13 @@
+{{define "content"}}<section class="panel">
+{{template "client" .}}
+<div class="kicker">Set up two-factor</div><h1>Enroll your authenticator</h1>
+<p class="muted">Two-factor sign-in is required. Scan the QR code with an authenticator app (Google Authenticator, Authy, 1Password, …), then enter the 6-digit code it shows.</p>
+<img class="qr" src="{{.QR}}" alt="QR code to add ZeroID ({{.Account}}) to your authenticator" width="240" height="240">
+<p class="muted small">Can't scan? Enter this key manually:</p>
+<p class="secret"><code>{{.Secret}}</code></p>
+<form method="post" action="/enroll">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}
+<label for="code">6-digit code</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+<button>Confirm authenticator</button>
+</form>
+{{template "notes" .}}
+</section>{{end}}

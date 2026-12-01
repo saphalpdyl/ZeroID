@@ -52,6 +52,9 @@ func New(ctx context.Context, databaseURL string) (*Store, error) {
 // NewFromPool wraps an existing pool (useful for tests or custom config).
 func NewFromPool(pool *pgxpool.Pool) *Store { return &Store{db: pool} }
 
+// Ping checks database connectivity (health endpoint).
+func (s *Store) Ping(ctx context.Context) error { return s.db.Ping(ctx) }
+
 // Close releases all connections.
 func (s *Store) Close() { s.db.Close() }
 

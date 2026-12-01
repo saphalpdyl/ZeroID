@@ -1,0 +1,32 @@
+
+ Extra · XSS, CSRF and input validation — OWASP A05 / A01 
+  Code: service/server/web.go (parseForm, render, CSP), service/server/templates/*.html (html/template)
+XSS — Cross-Site Scripting (OWASP A05 Injection)
+  PASS  CSP forbids all scripts (default-src 'none', no script-src)
+        CSP: default-src 'none'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+  PASS  payload typed into the email field comes back HTML-escaped, never as a tag
+        re-rendered input: id="email" name="email" type="email" required autocomplete="username" maxlength="254" value="&#34;&gt;&lt;script&gt;alert(document.cookie)&lt;/script&gt;@x.com">
+  PASS  register refuses the payload as an email (server-side validation, HTTP 400)
+        HTTP 400: Enter a valid email address.
+
+CSRF — Cross-Site Request Forgery (OWASP A01 Broken Access Control)
+  PASS  POST without the CSRF token -> 403
+        HTTP 403: Your security token expired. Go back, reload the page and try again.
+  PASS  POST from a foreign Origin (https://evil.example) -> 403
+        HTTP 403
+  PASS  POST with a token that does not match this browser's cookie -> 403
+        HTTP 403
+
+Input validation — malformed / unexpected input (OWASP A05)
+  PASS  unexpected extra field (role=admin) -> 400
+        HTTP 400: Unexpected form data.
+  PASS  same field sent twice (parameter pollution) -> 400
+        HTTP 400
+  PASS  oversized body (9 KB, limit 8 KB) -> rejected
+        HTTP 400
+  PASS  malformed email -> 400 with a generic message
+        HTTP 400: Enter a valid email and password.
+  PASS  sign-in request with an unregistered redirect_uri -> error page, no redirect
+        HTTP 400: This application is not registered with ZeroID, or it asked to send you somewhere it is not allowed to.
+
+PASS: XSS, CSRF and malformed input are all refused

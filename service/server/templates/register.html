@@ -1,0 +1,12 @@
+{{define "content"}}<section class="panel">
+<div class="kicker">New account</div><h1>Create your ZeroID</h1>
+<p class="muted">Register, confirm your email, then set up an authenticator the first time you sign in.</p>
+<form method="post" action="/register">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}
+<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="{{.Email}}">
+<label for="pass">Password (12–128 characters)</label><input id="pass" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
+<label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
+<button>Create account</button>
+</form>
+{{template "notes" .}}
+<div class="links"><a href="/login">Already have an account?</a></div>
+</section>{{end}}

@@ -1,0 +1,36 @@
+
+ 1 · Brute-force protection — OWASP A07 Identification & Authentication Failures 
+  Without it: an attacker guesses passwords forever (credential stuffing).
+  Defense: Argon2id (slow per guess) + lockout after 5 failures + Redis rate limits per IP and per account,
+  and even the right password still needs a replay-protected TOTP code.
+  Code: service/server/flows.go (handleLogin, recordFailure), service/store/users.go (RecordFailedLogin),
+        service/ratelimit/ratelimit.go, service/secure/password.go
+
+▶ Attack: 7 wrong passwords against bob@zeroid.test, then the CORRECT password
+$ python3 security-tests/brute_force.py --email bob@zeroid.test
+Brute-forcing bob@zeroid.test with 7 wrong passwords
+
+  attempt 1: HTTP 401  Incorrect email or password.
+  attempt 2: HTTP 401  Incorrect email or password.
+  attempt 3: HTTP 401  Incorrect email or password.
+  attempt 4: HTTP 401  Incorrect email or password.
+  attempt 5: HTTP 423  LOCKED Too many failed attempts. This account is temporarily locked; try again in 15 minutes.
+  attempt 6: HTTP 423  LOCKED Too many failed attempts. This account is temporarily locked; try again in 15 minutes.
+  attempt 7: HTTP 423  LOCKED Too many failed attempts. This account is temporarily locked; try again in 15 minutes.
+
+  correct password while locked: HTTP 423  Too many failed attempts. This account is temporarily locked; try again in 15 minutes.
+
+PASS: account locked by failed attempt 5; even the correct password is refused while locked
+
+▶ Every attempt is in the append-only audit log (admin API, mTLS)
+  00:44:21  admin_action           ok    bob@zeroid.test          127.0.0.1  unlock
+  00:44:22  login_password         FAIL  bob@zeroid.test          127.0.0.1  bad_password
+  00:44:22  login_password         FAIL  bob@zeroid.test          127.0.0.1  bad_password
+  00:44:22  login_password         FAIL  bob@zeroid.test          127.0.0.1  bad_password
+  00:44:22  login_password         FAIL  bob@zeroid.test          127.0.0.1  bad_password
+  00:44:22  login_password         FAIL  bob@zeroid.test          127.0.0.1  bad_password
+  00:44:22  lockout                ok    bob@zeroid.test          127.0.0.1  
+  00:44:22  login_password         FAIL  bob@zeroid.test          127.0.0.1  account_locked
+  00:44:22  login_password         FAIL  bob@zeroid.test          127.0.0.1  account_locked
+  00:44:22  login_password         FAIL  bob@zeroid.test          127.0.0.1  account_locked
+  The lockout also revoked all of bob's sessions, including sessions in connected apps.

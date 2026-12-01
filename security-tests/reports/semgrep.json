@@ -1,0 +1,717 @@
+{
+ "tool": "semgrep 1.185.0",
+ "rulesets": [
+  "p/default",
+  "p/golang",
+  "p/typescript",
+  "p/nextjs",
+  "p/secrets",
+  "p/python"
+ ],
+ "findings": [],
+ "errors": [
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/codes.html",
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 21,
+       "offset": 20
+      }
+     },
+     {
+      "path": "service/server/templates/codes.html",
+      "start": {
+       "line": 10,
+       "col": 11,
+       "offset": 0
+      },
+      "end": {
+       "line": 10,
+       "col": 18,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/codes.html:1:\n `{{define \"content\"}}` was unexpected",
+   "path": "service/server/templates/codes.html",
+   "spans": [
+    {
+     "file": "service/server/templates/codes.html",
+     "start": {
+      "line": 1,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 1,
+      "col": 21,
+      "offset": 20
+     }
+    },
+    {
+     "file": "service/server/templates/codes.html",
+     "start": {
+      "line": 10,
+      "col": 11,
+      "offset": 0
+     },
+     "end": {
+      "line": 10,
+      "col": 18,
+      "offset": 7
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/forgot.html",
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 21,
+       "offset": 20
+      }
+     },
+     {
+      "path": "service/server/templates/forgot.html",
+      "start": {
+       "line": 10,
+       "col": 11,
+       "offset": 0
+      },
+      "end": {
+       "line": 10,
+       "col": 18,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/forgot.html:1:\n `{{define \"content\"}}` was unexpected",
+   "path": "service/server/templates/forgot.html",
+   "spans": [
+    {
+     "file": "service/server/templates/forgot.html",
+     "start": {
+      "line": 1,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 1,
+      "col": 21,
+      "offset": 20
+     }
+    },
+    {
+     "file": "service/server/templates/forgot.html",
+     "start": {
+      "line": 10,
+      "col": 11,
+      "offset": 0
+     },
+     "end": {
+      "line": 10,
+      "col": 18,
+      "offset": 7
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/layout.html",
+      "start": {
+       "line": 16,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 16,
+       "col": 34,
+       "offset": 33
+      }
+     },
+     {
+      "path": "service/server/templates/layout.html",
+      "start": {
+       "line": 16,
+       "col": 78,
+       "offset": 0
+      },
+      "end": {
+       "line": 16,
+       "col": 101,
+       "offset": 23
+      }
+     },
+     {
+      "path": "service/server/templates/layout.html",
+      "start": {
+       "line": 16,
+       "col": 148,
+       "offset": 0
+      },
+      "end": {
+       "line": 17,
+       "col": 36,
+       "offset": 50
+      }
+     },
+     {
+      "path": "service/server/templates/layout.html",
+      "start": {
+       "line": 17,
+       "col": 113,
+       "offset": 0
+      },
+      "end": {
+       "line": 18,
+       "col": 18,
+       "offset": 32
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/layout.html:16:\n `{{define \"notes\"}}{{with .Error}}` was unexpected",
+   "path": "service/server/templates/layout.html",
+   "spans": [
+    {
+     "file": "service/server/templates/layout.html",
+     "start": {
+      "line": 16,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 16,
+      "col": 34,
+      "offset": 33
+     }
+    },
+    {
+     "file": "service/server/templates/layout.html",
+     "start": {
+      "line": 16,
+      "col": 78,
+      "offset": 0
+     },
+     "end": {
+      "line": 16,
+      "col": 101,
+      "offset": 23
+     }
+    },
+    {
+     "file": "service/server/templates/layout.html",
+     "start": {
+      "line": 16,
+      "col": 148,
+      "offset": 0
+     },
+     "end": {
+      "line": 17,
+      "col": 36,
+      "offset": 50
+     }
+    },
+    {
+     "file": "service/server/templates/layout.html",
+     "start": {
+      "line": 17,
+      "col": 113,
+      "offset": 0
+     },
+     "end": {
+      "line": 18,
+      "col": 18,
+      "offset": 32
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/login.html",
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 21,
+       "offset": 20
+      }
+     },
+     {
+      "path": "service/server/templates/login.html",
+      "start": {
+       "line": 12,
+       "col": 11,
+       "offset": 0
+      },
+      "end": {
+       "line": 12,
+       "col": 18,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/login.html:1:\n `{{define \"content\"}}` was unexpected",
+   "path": "service/server/templates/login.html",
+   "spans": [
+    {
+     "file": "service/server/templates/login.html",
+     "start": {
+      "line": 1,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 1,
+      "col": 21,
+      "offset": 20
+     }
+    },
+    {
+     "file": "service/server/templates/login.html",
+     "start": {
+      "line": 12,
+      "col": 11,
+      "offset": 0
+     },
+     "end": {
+      "line": 12,
+      "col": 18,
+      "offset": 7
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/message.html",
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 21,
+       "offset": 20
+      }
+     },
+     {
+      "path": "service/server/templates/message.html",
+      "start": {
+       "line": 5,
+       "col": 11,
+       "offset": 0
+      },
+      "end": {
+       "line": 5,
+       "col": 18,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/message.html:1:\n `{{define \"content\"}}` was unexpected",
+   "path": "service/server/templates/message.html",
+   "spans": [
+    {
+     "file": "service/server/templates/message.html",
+     "start": {
+      "line": 1,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 1,
+      "col": 21,
+      "offset": 20
+     }
+    },
+    {
+     "file": "service/server/templates/message.html",
+     "start": {
+      "line": 5,
+      "col": 11,
+      "offset": 0
+     },
+     "end": {
+      "line": 5,
+      "col": 18,
+      "offset": 7
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/recovery.html",
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 21,
+       "offset": 20
+      }
+     },
+     {
+      "path": "service/server/templates/recovery.html",
+      "start": {
+       "line": 11,
+       "col": 11,
+       "offset": 0
+      },
+      "end": {
+       "line": 11,
+       "col": 18,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/recovery.html:1:\n `{{define \"content\"}}` was unexpected",
+   "path": "service/server/templates/recovery.html",
+   "spans": [
+    {
+     "file": "service/server/templates/recovery.html",
+     "start": {
+      "line": 1,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 1,
+      "col": 21,
+      "offset": 20
+     }
+    },
+    {
+     "file": "service/server/templates/recovery.html",
+     "start": {
+      "line": 11,
+      "col": 11,
+      "offset": 0
+     },
+     "end": {
+      "line": 11,
+      "col": 18,
+      "offset": 7
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/register.html",
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 21,
+       "offset": 20
+      }
+     },
+     {
+      "path": "service/server/templates/register.html",
+      "start": {
+       "line": 12,
+       "col": 11,
+       "offset": 0
+      },
+      "end": {
+       "line": 12,
+       "col": 18,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/register.html:1:\n `{{define \"content\"}}` was unexpected",
+   "path": "service/server/templates/register.html",
+   "spans": [
+    {
+     "file": "service/server/templates/register.html",
+     "start": {
+      "line": 1,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 1,
+      "col": 21,
+      "offset": 20
+     }
+    },
+    {
+     "file": "service/server/templates/register.html",
+     "start": {
+      "line": 12,
+      "col": 11,
+      "offset": 0
+     },
+     "end": {
+      "line": 12,
+      "col": 18,
+      "offset": 7
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/reset.html",
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 21,
+       "offset": 20
+      }
+     },
+     {
+      "path": "service/server/templates/reset.html",
+      "start": {
+       "line": 12,
+       "col": 11,
+       "offset": 0
+      },
+      "end": {
+       "line": 12,
+       "col": 18,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/reset.html:1:\n `{{define \"content\"}}` was unexpected",
+   "path": "service/server/templates/reset.html",
+   "spans": [
+    {
+     "file": "service/server/templates/reset.html",
+     "start": {
+      "line": 1,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 1,
+      "col": 21,
+      "offset": 20
+     }
+    },
+    {
+     "file": "service/server/templates/reset.html",
+     "start": {
+      "line": 12,
+      "col": 11,
+      "offset": 0
+     },
+     "end": {
+      "line": 12,
+      "col": 18,
+      "offset": 7
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/totp.html",
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 21,
+       "offset": 20
+      }
+     },
+     {
+      "path": "service/server/templates/totp.html",
+      "start": {
+       "line": 11,
+       "col": 11,
+       "offset": 0
+      },
+      "end": {
+       "line": 11,
+       "col": 18,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/totp.html:1:\n `{{define \"content\"}}` was unexpected",
+   "path": "service/server/templates/totp.html",
+   "spans": [
+    {
+     "file": "service/server/templates/totp.html",
+     "start": {
+      "line": 1,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 1,
+      "col": 21,
+      "offset": 20
+     }
+    },
+    {
+     "file": "service/server/templates/totp.html",
+     "start": {
+      "line": 11,
+      "col": 11,
+      "offset": 0
+     },
+     "end": {
+      "line": 11,
+      "col": 18,
+      "offset": 7
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "service/server/templates/verify.html",
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 21,
+       "offset": 20
+      }
+     },
+     {
+      "path": "service/server/templates/verify.html",
+      "start": {
+       "line": 12,
+       "col": 11,
+       "offset": 0
+      },
+      "end": {
+       "line": 12,
+       "col": 18,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line service/server/templates/verify.html:1:\n `{{define \"content\"}}` was unexpected",
+   "path": "service/server/templates/verify.html",
+   "spans": [
+    {
+     "file": "service/server/templates/verify.html",
+     "start": {
+      "line": 1,
+      "col": 1,
+      "offset": 0
+     },
+     "end": {
+      "line": 1,
+      "col": 21,
+      "offset": 20
+     }
+    },
+    {
+     "file": "service/server/templates/verify.html",
+     "start": {
+      "line": 12,
+      "col": 11,
+      "offset": 0
+     },
+     "end": {
+      "line": 12,
+      "col": 18,
+      "offset": 7
+     }
+    }
+   ]
+  }
+ ],
+ "files_scanned": 88
+}

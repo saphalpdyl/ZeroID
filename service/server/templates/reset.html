@@ -1,0 +1,12 @@
+{{define "content"}}<section class="panel">
+<div class="kicker">Account recovery</div><h1>Choose a new password</h1>
+<p class="muted">For your protection a reset also needs your second factor. Every signed-in session, including in connected apps, is ended afterwards.</p>
+{{if .Token}}<form method="post" action="/reset-password">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}<input type="hidden" name="token" value="{{.Token}}">
+<label for="pass">New password (12–128 characters)</label><input id="pass" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
+<label for="confirm">Confirm new password</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
+<label for="code">Authenticator code or recovery code</label><input id="code" name="code" autocomplete="one-time-code" maxlength="16">
+<button>Change password</button>
+</form>{{end}}
+{{template "notes" .}}
+<div class="links"><a href="/forgot-password">Request a new link</a><a href="/login">Back to sign in</a></div>
+</section>{{end}}

@@ -3,10 +3,10 @@
 // session the user is redirected to /login (deny by default, OWASP A01).
 import { redirect } from 'next/navigation';
 import { getCurrentUser, type AuthEvent } from '../../lib/session';
-import LogoutButton from './LogoutButton';
+import SessionWatcher from './SessionWatcher';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Portal · ZeroID' };
+export const metadata = { title: 'Your records · Acme' };
 
 const EVENT_LABELS: Record<string, string> = {
   register: 'Account created',
@@ -17,9 +17,16 @@ const EVENT_LABELS: Record<string, string> = {
   lockout: 'Account locked',
   logout: 'Signed out',
   session_revoked: 'Session revoked',
-  totp_enroll: 'Authenticator enrolled',
+  totp_enroll: 'Authenticator enrollment',
   password_reset_request: 'Password reset requested',
   password_reset: 'Password reset',
+  mfa_stepup: 'Authenticator re-confirmed',
+  recovery_codes_regenerated: 'Recovery codes regenerated',
+  csrf_rejected: 'Blocked request (CSRF)',
+  rate_limited: 'Rate limited',
+  admin_action: 'Administrator action',
+  oauth_authorize: 'Sign-in with ZeroID',
+  oauth_token: 'Acme session started',
 };
 
 function formatTime(iso: string): string {
@@ -50,7 +57,7 @@ export default async function Portal() {
     <section className="panel wide">
       <div className="kicker">Client portal</div>
       <h1>You&apos;re signed in</h1>
-      <p className="muted">Password and authenticator code verified. This session is held on the server, not in your browser.</p>
+      <p className="muted">Signed in with ZeroID (password + authenticator). Acme only holds an opaque session handle; the session itself lives in ZeroID and can be revoked there instantly.</p>
 
       <dl className="facts">
         <div><dt>Account</dt><dd>{user.email}</dd></div>
@@ -59,6 +66,7 @@ export default async function Portal() {
         <div><dt>Session expires</dt><dd>{formatTime(user.session.expiresAt)}</dd></div>
       </dl>
       <p className="muted small">Sessions end after 10 minutes of inactivity and always after 1 hour.</p>
+      <SessionWatcher expiresAt={user.session.expiresAt} idleSeconds={user.session.idleTimeoutSeconds ?? 600} />
 
       <h2>Recent sign-in activity</h2>
       {user.recentEvents.length === 0 ? (
@@ -71,9 +79,14 @@ export default async function Portal() {
           </table>
         </div>
       )}
-      <p className="muted small">Don&apos;t recognise something? Sign out and reset your password.</p>
+      <p className="muted small">Don&apos;t recognise something? Use &ldquo;Sign out everywhere&rdquo; on your ZeroID account and reset your password.</p>
 
-      <LogoutButton />
+      <h2>Security</h2>
+      <p className="muted small">Recovery codes remaining: <strong className={(user.recoveryCodesRemaining ?? 0) <= 2 ? 'error' : ''}>{user.recoveryCodesRemaining ?? 0}</strong> of 10.
+        Recovery codes, authenticator and sessions are managed on ZeroID.</p>
+      {user.accountUrl && /^https?:\/\//.test(user.accountUrl) && <a className="link-button" href={user.accountUrl}>Manage your ZeroID security →</a>}
+
+      <form method="post" action="/auth/logout"><button>Sign out of Acme</button></form>
     </section>
   );
 }

@@ -1,0 +1,26 @@
+{{define "content"}}<section class="panel wide">
+<div class="kicker">ZeroID account</div><h1>Your ZeroID</h1>
+<p class="muted">This is your identity account. Applications you sign in to with ZeroID never see your password or authenticator.</p>
+{{template "notes" .}}
+<dl class="facts">
+<div><dt>Account</dt><dd>{{.Email}}</dd></div>
+<div><dt>Email</dt><dd class="{{if .Verified}}success{{else}}error{{end}}">{{if .Verified}}Verified{{else}}Not verified{{end}}</dd></div>
+<div><dt>Signed in</dt><dd>{{.Started}}</dd></div>
+<div><dt>Session ends</dt><dd>{{.Expires}}</dd></div>
+</dl>
+<p class="muted small">Sessions end after 10 minutes of inactivity and always after 1 hour.</p>
+<h2>Recent activity</h2>
+{{if .Events}}<div class="table-wrap"><table class="events"><thead><tr><th>Event</th><th>Result</th><th>IP address</th><th>When</th></tr></thead><tbody>
+{{range .Events}}<tr><td>{{.Label}}</td><td class="{{if .Success}}success{{else}}error{{end}}">{{if .Success}}Success{{else}}Failed{{end}}</td><td>{{if .IP}}{{.IP}}{{else}}—{{end}}</td><td>{{.When}}</td></tr>{{end}}
+</tbody></table></div>{{else}}<p class="muted">No activity recorded yet.</p>{{end}}
+<h2>Security</h2>
+<p class="muted small">Recovery codes remaining: <strong class="{{if .LowCodes}}error{{end}}">{{.Remaining}}</strong> of 10. Sensitive actions need an authenticator code from the last 5 minutes.</p>
+{{if not .Fresh}}<form method="post" action="/account/stepup">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}
+<label for="code">Confirm with your authenticator</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+<button>Confirm</button></form>{{end}}
+<div class="actions">
+<form method="post" action="/account/recovery-codes">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}<button class="secondary"{{if not .Fresh}} disabled{{end}}>Generate new recovery codes</button></form>
+<form method="post" action="/account/revoke-all">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}<button class="danger"{{if not .Fresh}} disabled{{end}}>Sign out everywhere</button></form>
+</div>
+<form method="post" action="/logout">{{/* nosemgrep: python.django.security.django-no-csrf-token.django-no-csrf-token -- Go template, not Django: CSRF field comes from the shared "csrf" partial (enforced by TestTemplatesRenderAndEscape) */}}{{template "csrf" .}}<button>Sign out of ZeroID</button></form>
+</section>{{end}}
